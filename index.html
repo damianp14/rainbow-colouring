@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow">
+<title>My Colours</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <button class="panel" id="pictures"><img src="assets/images-square.svg" alt="">Pictures</button>
+  <h1><img src="assets/logo.png" alt=""><span id="titleText">My <b>Colours</b></span></h1>
+  <div class="actions">
+    <div class="panel pair">
+      <button aria-label="Undo" id="undo" disabled><img src="assets/arrow-bend-up-left.svg" alt=""></button>
+      <button aria-label="Redo" id="redo" disabled><img src="assets/arrow-bend-up-right.svg" alt=""></button>
+    </div>
+    <button class="panel" id="share" aria-label="Save or share picture"><img src="assets/export.svg" alt=""></button>
+    <button class="panel" id="more" aria-label="More options"><img src="assets/dots-three.svg" alt=""></button>
+  </div>
+</header>
+<main id="stage">
+  <div class="decor" aria-hidden="true">
+    <img src="assets/star.svg" alt=""><img src="assets/star-four.svg" alt=""><img src="assets/heart.svg" alt="">
+    <img src="assets/flower.svg" alt=""><img src="assets/star-four.svg" alt=""><img src="assets/star.svg" alt="">
+  </div>
+  <div id="paper">
+    <div id="sheet">
+      <canvas id="paint" width="1080" height="1440" aria-label="Colouring page"></canvas>
+      <canvas id="ink" width="1080" height="1440" aria-hidden="true"></canvas>
+    </div>
+  </div>
+</main>
+<aside class="panel" id="tools" aria-label="Drawing tools">
+  <button data-tool="fill" aria-pressed="true"><img src="assets/paint-bucket.svg" alt="">Fill</button>
+  <button data-tool="brush"><img src="assets/paint-brush.svg" alt="">Brush</button>
+  <button data-tool="rainbow"><img src="assets/rainbow.svg" alt="">Rainbow</button>
+  <button data-tool="erase"><img src="assets/eraser.svg" alt="">Eraser</button>
+  <div id="sizeBox" hidden>
+    <label for="size">Size</label>
+    <input type="range" id="size" value="48" min="4" max="140">
+    <div id="sample"></div>
+  </div>
+</aside>
+<div id="zoom" class="panel">
+  <button id="larger" aria-label="Zoom in"><img src="assets/plus.svg" alt=""></button>
+  <button id="smaller" aria-label="Zoom out" disabled><img src="assets/minus.svg" alt=""></button>
+  <button id="pan" aria-label="Move page" aria-pressed="false" hidden><img src="assets/arrows-out-cardinal.svg" alt=""></button>
+  <button id="fit" aria-label="Fit to screen"><img src="assets/corners-out.svg" alt=""></button>
+</div>
+<footer class="panel">
+  <div id="swatches" role="group" aria-label="Colours"></div>
+  <label class="wheel" title="Choose any colour"><img src="assets/plus.svg" alt=""><input type="color" aria-label="Custom colour" id="custom" value="#ff598f"></label>
+</footer>
+<div id="message" role="status" hidden></div>
+<dialog id="gallery">
+  <div class="heading"><h2>My pictures</h2><button aria-label="Close" class="close"><img src="assets/x.svg" alt=""></button></div>
+  <div id="collections" role="group" aria-label="Picture collection">
+    <button id="originals">Everyday</button><button id="christmas">Christmas</button>
+  </div>
+  <div id="cards"></div>
+</dialog>
+<dialog id="menu">
+  <div class="heading"><h2>Options</h2><button aria-label="Close" class="close"><img src="assets/x.svg" alt=""></button></div>
+  <label for="bookTitle">Colouring book title</label>
+  <input id="bookTitle" type="text" maxlength="30" placeholder="My Colours" autocomplete="off" enterkeyhint="done" spellcheck="false">
+  <label class="row"><img src="assets/paint-brush.svg" alt="">Stay inside the lines<input id="lock" type="checkbox" checked></label>
+  <button class="row" id="download"><img src="assets/download-simple.svg" alt="">Download picture</button>
+  <button class="row" id="clear"><img src="assets/trash.svg" alt="">Clear this page</button>
+  <p>Use two fingers to zoom and move the page.</p>
+  <p id="saved">Pictures save automatically on this device.</p>
+  <strong id="offline" role="status">Getting ready for offline use…</strong>
+</dialog>
+<dialog id="confirmClear">
+  <h2>Start again?</h2>
+  <p>This clears the colours on this page. You can undo it.</p>
+  <div class="choices"><button class="close">Keep it</button><button id="reset">Clear page</button></div>
+</dialog>
+</body>
+</html>
