@@ -1,8 +1,7 @@
 import * as art from './paint.js'
 const $=id=>document.getElementById(id)
-const originals={snow:'Snow day',unicorn:'Magic rainbow',sea:'Under the sea',cat:'Teacup kitten',castle:'Royal castle',dino:'Dino garden',balloon:'Up and away',blank:'Free drawing'}
-const christmas={"santa":"Hello Santa","tree":"Christmas tree","ginger":"Gingerbread house","penguin":"Penguin post","koala":"Christmas koala","snowman":"Snowy friend","stocking":"Surprise stocking","beach":"Beach Christmas","puppy":"Puppy present","elf":"Elf workshop","owl":"Winter owl","wreath":"Bunny wreath","train":"Christmas train","globe":"Snow globe","cocoa":"Cosy cocoa","fairy":"Christmas fairy","sleigh":"Santa’s sleigh","catmas":"Tinsel kitten","bells":"Jingle bells","roo":"Kangaroo Christmas"}
-const pages={...originals,...christmas}
+import {collections,pages} from './collections.js'
+const {grownups}=collections
 const titleInput=$('bookTitle')
 function showTitle(){
   const title=titleInput.value.trim()||'My Colours'
@@ -149,8 +148,9 @@ async function openPage(key){
 let galleryVersion=0
 async function showCollection(collection){
   const version=++galleryVersion
-  $('originals').setAttribute('aria-pressed',collection===originals)
-  $('christmas').setAttribute('aria-pressed',collection===christmas)
+  for(const [id,group] of Object.entries(collections)){
+    $(id).setAttribute('aria-pressed',collection===group)
+  }
   $('cards').replaceChildren()
   $('cards').scrollTop=0
   for(const [key,title] of Object.entries(collection)){
@@ -167,14 +167,15 @@ async function showCollection(collection){
     $('cards').append(card)
   }
   const selected=$('cards').querySelector('[aria-current=true]')
-  if(selected)$('cards').scrollTop=selected.offsetTop-$('cards').offsetTop
+  if(selected)$('cards').scrollTop=selected.offsetTop-4
 }
-$('originals').onclick=()=>showCollection(originals)
-$('christmas').onclick=()=>showCollection(christmas)
+for(const [id,group] of Object.entries(collections)){
+  $(id).onclick=()=>showCollection(group)
+}
 $('pictures').onclick=()=>{
   if(!loaded||drawing||$('gallery').open)return
   $('gallery').showModal()
-  showCollection(Object.hasOwn(christmas,current)?christmas:originals)
+  showCollection(Object.values(collections).find(group=>Object.hasOwn(group,current)))
 }
 $('more').onclick=()=>{if(!drawing)$('menu').showModal()}
 document.querySelectorAll('dialog').forEach(d=>{
@@ -204,11 +205,12 @@ $('download').onclick=()=>{$('menu').close();exportImage(false)}
 let zoom=1,dx=0,dy=0,drawing=null,gesture=null
 const touched=new Map(), stage=$('stage'), sheet=$('sheet'), paper=$('paper')
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const zoomLimit=()=>Object.hasOwn(grownups,current)?8:5
 function transform(){
   const maxX=paper.offsetWidth*(zoom-1)/2,maxY=paper.offsetHeight*(zoom-1)/2
   dx=clamp(dx,-maxX,maxX);dy=clamp(dy,-maxY,maxY)
   paper.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')'
-  $('larger').disabled=zoom>=5
+  $('larger').disabled=zoom>=zoomLimit()
   $('smaller').disabled=zoom<=1
   $('pan').hidden=zoom<=1
   if(zoom<=1)setMove(false)
@@ -221,7 +223,7 @@ function setMove(on){
 }
 $('pan').onclick=()=>setMove(!stage.classList.contains('moving'))
 document.querySelectorAll('[data-tool], footer').forEach(el=>el.addEventListener('click',()=>setMove(false)))
-$('larger').onclick=()=>{zoom=Math.min(5,zoom*1.5);transform()}
+$('larger').onclick=()=>{zoom=Math.min(zoomLimit(),zoom*1.5);transform()}
 $('smaller').onclick=()=>{zoom=Math.max(1,zoom/1.5);transform()}
 $('fit').onclick=fit
 window.addEventListener('resize',fit)
@@ -261,7 +263,7 @@ stage.onpointermove=e=>{
   touched.set(e.pointerId,e)
   if(gesture&&touched.size===2){
     const p=fingers(),g=gesture
-    zoom=clamp(g.zoom*p.d/g.d,1,5)
+    zoom=clamp(g.zoom*p.d/g.d,1,zoomLimit())
     dx=g.dx+p.x-g.x+(1-zoom/g.zoom)*(g.x-g.cx)
     dy=g.dy+p.y-g.y+(1-zoom/g.zoom)*(g.y-g.cy)
     transform()

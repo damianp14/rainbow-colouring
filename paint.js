@@ -7,6 +7,7 @@ const backup=document.createElement('canvas')
 backup.width=W; backup.height=H
 const before=backup.getContext('2d')
 const groups=new Int32Array(N), queue=new Int32Array(N)
+const bounds=[]
 let active=null, sequence=0, snapshots=[]
 const pixel=(x,y)=>Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))
 function white(c){c.fillStyle='#fff';c.fillRect(0,0,W,H)}
@@ -16,7 +17,7 @@ export function loadPage(image,actions){
   if(image) lines.drawImage(image,0,0,W,H)
   const data=lines.getImageData(0,0,W,H).data
   for(let i=0;i<N;i++) groups[i]=data[i*4]<85?-1:0
-  sequence=0; snapshots=[]
+  sequence=0; snapshots=[]; bounds.length=0
   replay(actions)
 }
 
@@ -34,16 +35,23 @@ function region(x,y){
   }
   if(groups[start]!==0) return groups[start]
   const id=++sequence
+  let left=W,top=H,right=0,bottom=0
   let end=0
   function add(p){if(groups[p]===0){groups[p]=id;queue[end++]=p}}
   add(start)
   for(let i=0;i<end;i++){
     const p=queue[i]
-    if(p%W) add(p-1)
-    if(p%W!==W-1) add(p+1)
+    const col=p%W,row=(p-col)/W
+    if(col<left)left=col
+    if(col>right)right=col
+    if(row<top)top=row
+    if(row>bottom)bottom=row
+    if(col) add(p-1)
+    if(col!==W-1) add(p+1)
     if(p>=W) add(p-W)
     if(p<N-W) add(p+W)
   }
+  bounds[id]={left,top,width:right-left+1,height:bottom-top+1}
   return id
 }
 
@@ -51,7 +59,10 @@ function fill(action){
   const [x,y]=action.points
   const id=region(x,y)
   if(id<0)return false
-  const frame=ctx.getImageData(0,0,W,H)
+  // A detailed page may have hundreds of fills to replay. Work only inside
+  // the rectangle enclosing this region instead of copying the whole canvas.
+  const {left,top,width,height}=bounds[id]
+  const frame=ctx.getImageData(left,top,width,height)
   const data=new Uint32Array(frame.data.buffer)
   const rgba=new Uint8Array([...action.colour.slice(1).match(/../g).map(c=>parseInt(c,16)),255])
   const target=new Uint32Array(rgba.buffer)[0]
@@ -72,9 +83,14 @@ function fill(action){
     }
     changed=true
   }else{
-    for(let i=0;i<N;i++) if(groups[i]===id && data[i]!==target){data[i]=target;changed=true}
+    for(let row=0;row<height;row++){
+      const offset=(top+row)*W+left
+      for(let col=0,i=row*width;col<width;col++,i++){
+        if(groups[offset+col]===id && data[i]!==target){data[i]=target;changed=true}
+      }
+    }
   }
-  if(changed)ctx.putImageData(frame,0,0)
+  if(changed)ctx.putImageData(frame,left,top)
   return changed
 }
 
